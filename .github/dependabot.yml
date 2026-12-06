@@ -9,6 +9,10 @@
 # and they are grouped together deliberately: they are the same lockfile
 # ecosystem and a version bump that breaks one will almost certainly break the
 # other.
+# No `labels:` key on any update. This repository has no `dependencies`
+# label, and Dependabot comments a config warning on every PR it opens when
+# a configured label is missing (seen on #15). Leaving the key out restores
+# the default, where Dependabot creates the `dependencies` label itself.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,7 +21,6 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'ci'
-    labels: [dependencies]
     groups:
       actions:
         patterns: ['*']
@@ -28,7 +31,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: 'web'
-    labels: [dependencies]
     groups:
       # Tooling and libraries move together; a Shiki grammar bump and a Vite bump
       # are one thing to test, not two.
@@ -50,7 +52,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: 'ts'
-    labels: [dependencies]
     groups:
       javascript:
         patterns: ['*']
@@ -64,7 +65,6 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'py'
-    labels: [dependencies]
     open-pull-requests-limit: 3
     # `tools/` is stdlib-only by design (see docs/ARCHITECTURE.md), so the only
     # thing Dependabot can find here is a transitive dev dependency of something
@@ -76,7 +76,6 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'rust'
-    labels: [dependencies]
     # No dependencies by design; the port is stdlib-only. Listed so that adding
     # one is a deliberate act with a reviewer looking for it.
 
@@ -86,5 +85,4 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'go'
-    labels: [dependencies]
     # Same: no dependencies, on purpose.
