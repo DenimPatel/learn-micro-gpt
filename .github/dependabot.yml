@@ -31,6 +31,15 @@ updates:
       interval: weekly
     commit-message:
       prefix: 'web'
+    # TypeScript is held at 5.9.x on purpose. `typescript-eslint@8.74.0`
+    # declares peer `typescript ">=4.8.4 <6.1.0"`, so `npm ci` fails with
+    # ERESOLVE on 7.x and the `web` job goes red (#15, #18). The hold was
+    # only a commit message until now; this is what enforces it.
+    # Lift it when typescript-eslint publishes a release whose peer range
+    # admits 7.x -- then delete this block and let the bump through.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       # Tooling and libraries move together; a Shiki grammar bump and a Vite bump
       # are one thing to test, not two.
@@ -52,6 +61,15 @@ updates:
       interval: weekly
     commit-message:
       prefix: 'ts'
+    # Same hold as /visualizer, for a different reason: TypeScript 7 no longer
+    # pulls `@types/node` in implicitly, so `tsc --noEmit` fails on every
+    # `process`/`console`/`node:fs` reference until `tsconfig.json` gains
+    # `"types": ["node"]` (verified locally: TS 7.0.2 + that one line passes).
+    # That is a deliberate migration, not a bump, so it does not arrive as a
+    # Dependabot PR. Delete this block when the migration is done.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       javascript:
         patterns: ['*']
