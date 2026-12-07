@@ -477,9 +477,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          # Named per attempt: deploy-pages looks the artifact up by name, so a
+          # re-run of this job would otherwise find two "github-pages" artifacts
+          # in the same run and fail with "Multiple artifacts named ...".
+          name: github-pages-${{ github.run_attempt }}
 
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # --------------------------------------------------------------------------
   # Nightly: regenerate the benchmarks on a known runner and offer a PR.
