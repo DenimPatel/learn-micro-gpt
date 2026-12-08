@@ -488,6 +488,41 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
   # --------------------------------------------------------------------------
+  # Retry the deploy once, in a separate job, if it failed.
+  #
+  # upload-pages-artifact finalizes the artifact in blob storage, but the
+  # artifact metadata API can lag a few seconds behind, so deploy-pages can
+  # fail with "No artifacts named ... were found" even though the upload
+  # succeeded (run 47855665551, 2026-12-07). The artifact is run-scoped, so a
+  # second job in the same run can deploy it again once the metadata has
+  # caught up. A real failure still fails: this job runs deploy-pages once
+  # more and reports its own result.
+  deploy-retry:
+    name: deploy-retry
+    needs: deploy
+    if: failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v6
+        id: pages
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+  # --------------------------------------------------------------------------
   # Nightly: regenerate the benchmarks on a known runner and offer a PR.
   benchmarks:
     name: benchmarks
